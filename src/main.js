@@ -60,10 +60,10 @@ canvas.addEventListener('pointermove', e => { if (shop && e.pointerType !== 'tou
 box.addEventListener('pointermove', e => { if (shop && e.pointerType !== 'touch') shop.point(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); });
 canvas.addEventListener('pointerleave', () => { if (shop) point(-1); });
 canvas.addEventListener('click', e => { if (!shop) return; const i = at(e); if (i < 0) return; if (Math.abs(shop.p - 1 - i) < .1) { $('.push', cards[i])?.click(); } else jump(i + 1); });
-// 鑽進螢幕，最後那一格帶去遊戲頁當底圖（站內的才接得起來，別的網站就淡成黑的）
+// 鑽進螢幕，最後那一格帶去遊戲頁當底圖（站內的才接得起來，別的網站就淡成它開場的顏色 first）
 function play(i) {
   if (root.classList.contains('going')) return; const url = GAMES[i].url, home = !/^https?:/.test(url); if (!shop || still.matches) { location.href = url; return; }
-  root.classList.add('going'); root.classList.toggle('away', new URL(url, location.href).origin !== location.origin); shop.enter(i, async () => {
+  root.classList.add('going'); root.classList.toggle('away', new URL(url, location.href).origin !== location.origin); root.style.setProperty('--first', GAMES[i].first ?? '#000'); shop.enter(i, async () => {
     const pic = shop.snap(); if (home) try { sessionStorage.setItem('shop', pic); } catch { /* 存不下就算了 */ }
     // 換頁那一下瀏覽器會先收掉 3D 畫布，露出一片白：先蓋上最後那一格的照片再走
     cover.src = pic; await cover.decode().catch(() => {}); cover.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => { location.href = url; }));

@@ -71,7 +71,7 @@ kbd { font: inherit; font-size: 15px; text-shadow: none; line-height: 1; padding
 .turn[disabled] { opacity: .3; }
 .tag { position: absolute; left: 0; top: 0; padding: 6px 14px; border-radius: 8px; background: var(--text); color: var(--ink); font-size: 17px; line-height: 1.3; white-space: nowrap; opacity: 0; transition: opacity .15s; } .tag.show { opacity: 1; }
 .going .bar, .going .card, .going .names, .going .turn, .going .ui::before { opacity: 0; transition: opacity .25s; }
-.stage::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; } .away .stage::after { opacity: 1; transition: opacity .2s .62s; }
+.stage::after { content: ""; position: absolute; inset: 0; background: var(--first, #000); opacity: 0; pointer-events: none; } .away .stage::after { opacity: 1; transition: opacity .26s .56s; }
 
 /* 沒有 3D 的時候：一張照片、直接看目錄 */
 .flat .walk, html:not(.js) .walk { height: auto; } .flat .stage, html:not(.js) .stage { position: relative; height: min(100svh, 74vw); min-height: 460px; } .flat .card, .flat .names, .flat .turn, .flat .pause, html:not(.js) :is(.card, .names, .turn, .pause) { display: none; } .flat .hello :is(.push, .or), html:not(.js) .hello :is(.push, .or) { display: none; }
