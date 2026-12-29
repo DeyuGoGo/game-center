@@ -83,6 +83,8 @@ void main() {
     alb = mix(alb, vec3(.20, .21, .23), dotp * .55 * step(.8, n.y) * (1. - worn)); alb = mix(alb, vec3(.040, .040, .043), worn * .8); rough += grime * .08 - dt.b * .05 + worn * .06; alb = mix(alb, vec3(.34, .33, .31) * (1. - dt.b * .3), bare); metal = mix(metal, .92, bare); rough = mix(rough, .34 + dt.r * .14, bare);
     float tape = smoothstep(.12, .75, ink), word = smoothstep(-.12, -.7, ink); alb = mix(mix(alb, vec3(.018), word), vec3(.62, .60, .53) * (1. - dt.b * .3 - wr.g * .25), tape); rough = mix(rough, .42, max(tape, word)); metal *= 1. - max(tape, word); }
   else if (m >= 8 && m <= 11) { alb *= 1. + grime * .05; alb = mix(alb, vec3(.018), smoothstep(-.12, -.7, ink)); rough += grime * .06; }
+  else if (m == 7 && vQ.y - .742 - .09629 * (.905 - vQ.z) < .034) { // 軌跡球：大理石紋，才看得出是一顆會滾的球
+    vec3 q = vQ * 80. + float(vI) * 3.1; for (int k = 0; k < 4; k++) q += .72 * sin(q.yzx * 1.35 + float(k) * vec3(1.7, 2.6, .8)); float t = sin(q.x * 1.25 + q.y * .5) * .5 + .5; alb = mix(alb, vec3(.80, .79, .74), .85 * smoothstep(.74, .93, t)); alb *= 1. - .48 * smoothstep(.34, .06, t); }
   else if (m == 15) { alb = texture(uCards, (vec2(vUv.x, 1. - vUv.y) + vec2(0, float(vI))) / vec2(1, 8)).rgb; }
   else if (m == 16) { alb = texture(uSticker, vec2(vUv.x, 1. - vUv.y)).rgb; }
   else if (m == 6) { rough += grime * .08 + dt.b * .08; }
@@ -116,7 +118,7 @@ void main() {
   rough = max(rough, uFlip * .34); vec3 r = reflect(-v, n); ${cabs ? '' : 'if (m == 6 && abs(n.y) < .5) r = normalize(r + vec3(0, .34, 0));'} float nv = max(dot(n, v), 1e-3); vec3 F = fres(f0, nv, rough); float occ = mix(mix(.12, .55, metal), 1., open);
   vec3 spec = envAt(vP, r, rough) + tubesAt(vP, r, rough);
   spec *= occ * (1. - shut);
-  ${cabs ? 'spec += screenAt(vQ, r, rough, vI) * (m == 1 ? 8.5 : 3.4);' : ''}
+  ${cabs ? 'spec += screenAt(vQ, r, rough, vI) * (m == 1 ? 12.5 : 4.5);' : ''}
   ${cabs ? `float go = uGo[vI]; vec3 bulb = vec3(1., .84, .56) * go; if (go > .001) { vec4 s = START[vI]; float d = min(dot(vQ - vec3(s.x, .761, .7202), vQ - vec3(s.x, .761, .7202)), dot(vQ - vec3(s.y, .761, .7202), vQ - vec3(s.y, .761, .7202))); light += bulb * .9 * exp(-d / .0011); }` : ''}
   vec3 c = dif * light + spec * F; ${cabs ? 'if (m == 11 && vQ.z < .735) c += bulb * 1.15 * smoothstep(.0052, .0064, vQ.y - .742 - .09629 * (.905 - vQ.z));   // START 鈕裡的燈' : ''} ${cabs ? '' : 'if (m == 51) c = alb * light * 1.2 + spec * F;'}
   o = vec4(pack3(c), vP.y);
@@ -125,7 +127,7 @@ void main() {
 // ── 地板：磨石子、銅條、會糊的倒影 ──
 const FLOOR = /* glsl */`${COMMON}${SMOOTH}
 ${SEATS}
-uniform sampler2D uLight, uWarm, uGlow0, uGlow1, uGlow2, uStone, uMirror; uniform vec2 uRes; uniform float uGlowGain, uMirrorOn, uShine;
+uniform sampler2D uLight, uWarm, uGlow0, uGlow1, uGlow2, uStone, uFloor, uMirror; uniform vec2 uRes; uniform float uGlowGain, uMirrorOn, uShine;
 in vec3 vP, vN, vQ; in vec2 vUv; centroid in vec2 vL; flat in vec4 vA, vB; flat in int vI, vM; out vec4 o;
 vec3 unpack3(vec3 c) { return c / max(1. - max3(c), 1e-3); }
 void main() {
@@ -140,7 +142,10 @@ void main() {
   // 走道中間踩久了發霧；凳子前後拖出來的刮痕
   float worn = clamp(exp(-(w.y - 2.02) * (w.y - 2.02) / .42) * (.15 + big.g * 1.1) + (big.b - .35) * .5, 0., 1.), by = 0.; for (int i = 0; i < 8; i++) { vec2 e = w - STOOL[i]; by = max(by, exp(-dot(e * vec2(1., .62), e * vec2(1., .62)) / .055)); }
   float drag = smoothstep(.60, .86, texture(uDetail, vec2(w.x * 3.1, w.y * .23) + .37).g) * by + smoothstep(.72, .92, texture(uDetail, vec2(w.x * .21 + w.y * .09, w.y * 2.6 - w.x * .7)).g) * worn * .7; drag *= .55 + .6 * dt.g;
-  rough += worn * .11 + drag * .16; alb = mix(alb, alb * 1.25 + .006, worn * .6); alb *= 1. - drag * .45; float gloss = (1. - worn * .38) * (1. - drag * .55);
+  rough += worn * .11 + drag * .16; alb = mix(alb, alb * 1.25 + .006, worn * .6); alb *= 1. - drag * .45; float gloss = (1. - worn * .46) * (1. - drag * .55);
+  // 膠痕、刮痕、拖把痕、口香糖：黑亮的石面上，髒的地方是霧的
+  vec3 mk = texture(uFloor, vec2(w.x / 6., (w.y - .4) / 4.)).rgb; rough += mk.r * .18 + mk.g * .10; alb = mix(alb, alb * 1.15 + .005, min(mk.g, 1.)); alb = mix(alb, alb * .5 + vec3(.0115, .0110, .0100), mk.r * .9); gloss *= (1. - mk.r * .62) * (1. - mk.g * .46);
+  alb = mix(alb, vec3(.036, .034, .032) * (.7 + .6 * dt.g), mk.b); rough = mix(rough, .62, mk.b); gloss *= 1. - mk.b * .92;
   // 倒影：東西離地越高越糊；石面有一點起伏
   vec2 uv = gl_FragCoord.xy / uRes; uv.x = 1. - uv.x; vec2 e = vec2(1. / 1024., 0); vec2 wob = vec2(texture(uDetail, w * .42 + e.xy).r - texture(uDetail, w * .42).r, texture(uDetail, w * .42 + e.yx).r - texture(uDetail, w * .42).r);
   float dist = length(uEye - vP); uv += wob * vec2(.018, .05) / (1. + dist * .3);
@@ -155,22 +160,26 @@ void main() {
 // ── 映像管 ──
 const CRT = /* glsl */`${COMMON}
 #define LM(t, u) texture(t, u).rgb
-uniform sampler2D uAtlas, uClear; uniform vec4 uCell[8]; uniform int uFocus; uniform float uClearMix; uniform sampler2D uLight, uWarm; uniform float uOn[8]; uniform float uGain; uniform float uFlip; uniform sampler2D uNoise;
+uniform vec4 uCrt; uniform float uTrue; uniform sampler2D uAtlas, uClear; uniform vec4 uCell[8]; uniform int uFocus; uniform float uClearMix; uniform sampler2D uLight, uWarm; uniform float uOn[8]; uniform float uGain; uniform float uFlip; uniform sampler2D uNoise;
 in vec3 vP, vN, vQ; in vec2 vUv; centroid in vec2 vL; flat in vec4 vA, vB; flat in int vI, vM; out vec4 o;
 vec3 lin(vec3 c) { return c * (c * (c * .305306011 + .682171111) + .012522878); }
 vec3 pic(vec2 uv, int i) { vec2 cell = vec2(i & 3, i >> 2), w = fwidth(uv) * .6; vec2 c = clamp(uv, max(w, .004), 1. - max(w, .004)); vec3 a = texture(uAtlas, (cell + vec2(c.x, 1. - c.y)) / vec2(4, 2)).rgb; if (i == uFocus) a = mix(a, texture(uClear, vec2(c.x, 1. - c.y)).rgb, uClearMix); return lin(a); }
+// 把 post.js 的色調曲線倒著算：走近時螢幕照遊戲原本的明暗與顏色顯示，亮的地方不會糊成一片白
+vec3 untone(vec3 y) { y = clamp(mat3(.64304, .05927, .00596, .31119, .93144, .06393, .04578, .00929, .93012) * y, 0., .96); vec3 a = .983729 * y - 1., b = .432951 * y - .0245786, c = .238081 * y + .00009; return max(mat3(1.76474, -.14703, -.03634, -.67578, 1.16025, -.16244, -.08896, -.01322, 1.19877) * ((-b - sqrt(b * b - 4. * a * c)) / (2. * a)), 0.); }
 void main() {
   vec3 n = normalize(vN), v = normalize(uEye - vP); vec2 uv = vUv; vec2 z = uv * 2. - 1.; 
-  vec2 s = z * (1.012 + .016 * z.yx * z.yx) * .5 + .5; float edge = smoothstep(0., .006, min(min(s.x, 1. - s.x), min(s.y, 1. - s.y)));
-  vec3 c = pic(s, vI), soft = texture(uSoft, (vec2(vI & 3, 1 - (vI >> 2)) + clamp(uv, .04, .96)) / vec2(4, 2)).rgb;
-  // 掃描線與蔭罩：看不清楚就自動淡掉，不會閃
-  float ly = s.y * 240., fy = fwidth(ly), k = smoothstep(.52, .28, fy); float beam = .5 + .5 * cos(ly * 6.2831853); float bright = clamp(lum(c), 0., 1.); c *= mix(1., mix(.62, 1.30, beam), k * (1. - bright * .5));
+  vec2 s = z * (1.012 + .030 * z.yx * z.yx) * .5 + .5; float edge = smoothstep(0., .006, min(min(s.x, 1. - s.x), min(s.y, 1. - s.y)));
+  // 電子束打出來的畫面左右會糊一點
+  vec2 hb = vec2(.0012, 0.); vec3 c = pic(s, vI) * .5 + (pic(s - hb, vI) + pic(s + hb, vI)) * .25, soft = texture(uSoft, (vec2(vI & 3, 1 - (vI >> 2)) + clamp(uv, .04, .96)) / vec2(4, 2)).rgb;
+  // 掃描線：一條至少要有四個像素才畫；不夠就換成一半的條數，再不夠就不畫，走動時才不會出現水波紋
+  float fy = fwidth(s.y) * 240., k1 = smoothstep(.385, .25, fy), k2 = smoothstep(.77, .50, fy) * (1. - k1), beam = cos(s.y * 1507.96447) * k1 + cos(s.y * 753.982237) * k2; float bright = clamp(lum(c), 0., 1.); c *= 1. + beam * uCrt.x * (1. - bright * .5);
   float lx = s.x * 640., fx = fwidth(lx), kx = smoothstep(.42, .22, fx); vec3 mask = clamp(1.5 - abs(fract(lx + vec3(0., .333, .667)) * 3. - 1.5) , 0., 1.) * 1.5; c *= mix(vec3(1), mix(vec3(.72), vec3(1.28), mask), kx * .7);
-  c = c * .90 + soft * .17; float vig = 1. - dot(z * z, z * z) * .13 - .16 * smoothstep(.95, 1.38, length(z)); c *= vig * edge * uGain * uOn[vI] / (1. + 1.5 * max(lum(glowOf(vI)) - .16, 0.));
+  vec3 wide = (c * .86 + soft * uCrt.y) * uGain / (1. + 1.5 * max(lum(glowOf(vI)) - .16, 0.)); c = mix(wide, untone(pow(c * .92 + soft * .10, vec3(.86)) * .90), uTrue);
+  float vig = 1. - dot(z * z, z * z) * .17 - .20 * smoothstep(.95, 1.38, length(z)); c *= vig * edge * uOn[vI];
   c += (hash(uv * 911. + fract(uTime * 7.)) - .5) * .006 * uOn[vI];
-  vec3 st = cube(LM(uLight, vL)) * 4. * uPower + cube(LM(uWarm, vL)) * 2. * uLamp; vec3 glass = vec3(.020, .023, .024) * st;   // 沒亮的地方看得到管面的灰
+  vec3 st = cube(LM(uLight, vL)) * 4. * uPower + cube(LM(uWarm, vL)) * 2. * uLamp; vec3 glass = vec3(.90, 1., .98) * uCrt.z * st;   // 沒亮的地方看得到管面的灰
   vec3 r = reflect(-v, n); float nv = max(dot(n, v), 1e-3); vec3 F = fres(vec3(.042), nv, .05);
-  vec3 spec = envAt(vP, r, .10) + min(tubesAt(vP, r, .10) * .5, vec3(14.));
+  vec3 spec = envAt(vP, r, .10) + min(tubesAt(vP, r, .10) * uCrt.w, vec3(14.));
   o = vec4(pack3(c + glass + spec * F), vP.y);
 }`;
 
@@ -208,12 +217,12 @@ export function materials(tex, cabGeo, roomGeo) {
   const c = dec(cabGeo), r = dec(roomGeo), glow = { uGlow0: { value: tex.glowRoom[0] }, uGlow1: { value: tex.glowRoom[1] }, uGlow2: { value: tex.glowRoom[2] } };
   const art = { uCards: { value: tex.cards }, uPosters: { value: tex.posters }, uSticker: { value: tex.sticker }, uWear: { value: tex.wear }, uLegend: { value: tex.legend }, uMarks: { value: tex.marks }, uMarkAt: { value: MARKS.flatMap(l => [0, 1].map(k => { const [x, y, s, a] = l[k] ?? [0, 0, 1, 0], t = a * Math.PI / 180; return l[k] ? new Vector4(x, y, Math.cos(t) / s, Math.sin(t) / s) : new Vector4(0, 0, 0, 0); })) } };
   return {
-    cab: mat(VERT(true), BODY(true), { ...c, ...art, uLight: { value: tex.lightCab }, uWarm: { value: tex.warmCab }, uGlow0: { value: tex.glowCab }, uGlow1: { value: null }, uGlow2: { value: null }, uGlowGain: { value: 13 } }),
-    crt: mat(VERT(true), CRT, { ...c, uLight: { value: tex.lightCab }, uWarm: { value: tex.warmCab }, uAtlas: { value: null }, uClear: { value: null }, uCell: { value: Array.from({ length: 8 }, () => new Vector4()) }, uFocus: { value: -1 }, uClearMix: { value: 0 }, uOn: { value: new Array(8).fill(1) }, uGain: { value: 2.3 }, uNoise: { value: null } }),
+    cab: mat(VERT(true), BODY(true), { ...c, ...art, uLight: { value: tex.lightCab }, uWarm: { value: tex.warmCab }, uGlow0: { value: tex.glowCab }, uGlow1: { value: null }, uGlow2: { value: null }, uGlowGain: { value: 17 } }),
+    crt: mat(VERT(true), CRT, { ...c, uCrt: { value: new Vector4(.26, .24, .055, .9) }, uLight: { value: tex.lightCab }, uWarm: { value: tex.warmCab }, uAtlas: { value: null }, uClear: { value: null }, uCell: { value: Array.from({ length: 8 }, () => new Vector4()) }, uFocus: { value: -1 }, uClearMix: { value: 0 }, uOn: { value: new Array(8).fill(1) }, uGain: { value: 2.3 }, uTrue: { value: .5 }, uNoise: { value: null } }),
     marquee: mat(VERT(true), LIT, { ...c, uArt: { value: tex.marquee }, uSignArt: { value: null }, uStreet: { value: null }, uMoto: { value: null } }),
     room: mat(VERT(false), BODY(false), { ...r, ...art, ...glow, uLight: { value: tex.lightRoom }, uWarm: { value: tex.warmRoom } }),
     lit: mat(VERT(false), LIT, { ...r, uArt: { value: null }, uSignArt: { value: tex.sign }, uStreet: { value: tex.street }, uMoto: { value: tex.moto } }),
-    floor: mat(VERT(false), FLOOR, { ...r, ...glow, uLight: { value: tex.lightRoom }, uWarm: { value: tex.warmRoom }, uStone: { value: tex.stone }, uMirror: { value: null }, uRes: { value: new Vector2() }, uMirrorOn: { value: 1 }, uShine: { value: 2.1 } }),
+    floor: mat(VERT(false), FLOOR, { ...r, ...glow, uLight: { value: tex.lightRoom }, uWarm: { value: tex.warmRoom }, uStone: { value: tex.stone }, uFloor: { value: tex.floor }, uMirror: { value: null }, uRes: { value: new Vector2() }, uMirrorOn: { value: 1 }, uShine: { value: 2.4 } }),
     glass: mat(VERT(false), GLASS, r, { transparent: true, depthWrite: false, side: DoubleSide })
   };
 }

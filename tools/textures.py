@@ -126,5 +126,32 @@ def moto(W=1024):  # 門外那台機車：裁到剛好，透明的地方補上�
     for r in (2, 5, 14, 40, 120):   # 一圈一圈往外補
         blur = lambda x: np.asarray(Image.fromarray(np.clip(x, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)), np.float32); w = blur(wt[..., 0]*255)[..., None]/255; c = blur(acc)/np.maximum(w, 1e-3); fill = (wt < .5) & (w > .04); acc, wt = np.where(fill, c, acc), np.where(fill, 1, wt)
     Image.fromarray(np.concatenate([np.clip(acc, 0, 255), s[..., 3:]], -1).astype(np.uint8), 'RGBA').save(OUT/'moto.webp', quality=86, method=6, exact=True)
-ALL = {'terrazzo': 'terrazzo.webp', 'detail': 'detail.webp', 'wear': 'wear.webp', 'marks': 'marks.webp', 'legend': 'legend.webp', 'moto': 'moto.webp', 'wall': '../img/wall.webp', 'pool': '../img/pool.webp', 'tape': '../img/tape.webp'}
+def floor(W=1536, H=1024):  # 地板用久的痕跡，橫 6 公尺（左右接得起來）、深 4 公尺（離牆 0.4 起）。R：鞋子擦過的膠痕、凳腳刮的弧線，G：拖把拖過、打翻飲料、踩到發霧的地方，B：踩扁的口香糖
+    K, r = W/6, np.random.default_rng(31); N = lambda s, b, lo, hi: noise(W, b, lo, hi, s)[:H]; row = lambda z: (z - .4)*K; new = lambda: Image.new('L', (W, H), 0); soft = lambda im, s: np.asarray(im.filter(ImageFilter.GaussianBlur(s)), float)/255
+    def line(d, x, z, t, c, L, v, w):   # 公尺；c 是彎的程度
+        q = np.linspace(0, L, 16); pts = [(x + math.cos(t + c*k)*k, z + math.sin(t + c*k)*k) for k in q]
+        for o in (-6, 0, 6): d.line([((a + o)*K, row(b)) for a, b in pts], fill=int(np.clip(v, 0, 255)), width=max(1, round(w*K)), joint='curve')
+    where = lambda: r.normal(1.62, .22) if r.random() < .55 else r.normal(2.35, .55)
+    a = new(); d = ImageDraw.Draw(a)
+    for _ in range(95): line(d, r.uniform(0, 6), where(), r.uniform(0, 6.28), r.normal(0, 5), r.uniform(.03, .16), r.uniform(70, 230), r.uniform(.006, .017))   # 鞋跟
+    b = new(); d = ImageDraw.Draw(b)
+    for i in range(6):   # 凳子底盤：轉過、拖過的細弧線
+        for _ in range(6): cx, cz, t0 = i + r.normal(0, .10), 1.20 + r.normal(.04, .09), r.uniform(0, 6.28); L = r.uniform(.12, .42); line(d, cx + .19*math.cos(t0), cz + .19*math.sin(t0), t0 + 1.571, 1/.38, L, r.uniform(60, 190), .003)
+        x, z, t = i + r.normal(0, .08), 1.34, 1.57 + r.normal(0, .25)
+        for k in range(4): line(d, x + (k - 1.5)*.045 + r.normal(0, .008), z + r.uniform(0, .05), t, r.normal(0, .25), r.uniform(.12, .40), r.uniform(50, 150), .003)
+    R_ = soft(a, 1.3)*np.clip(.42 + N(1, .35, 40, 700)*.42 + N(2, 1.2, 6, 60)*.30, 0, 1) + soft(b, .6)*np.clip(.6 + N(3, .4, 30, 600)*.5, 0, 1)
+    g = new(); d = ImageDraw.Draw(g)
+    for _ in range(26):   # 拖把：一束平行的弧線，有深有淺
+        x, z, t, c, L, v = r.uniform(0, 6), r.uniform(1.1, 4.2), r.normal(0, .30), r.choice([-1, 1])*r.uniform(.35, .9), r.uniform(.8, 1.7), r.uniform(45, 110)
+        for k in range(22): o = (k - 11)*.0095 + r.normal(0, .002); q = r.uniform(0, .18); line(d, x - math.sin(t)*o + math.cos(t)*q, z + math.cos(t)*o + math.sin(t)*q, t + r.normal(0, .012), c, L*r.uniform(.62, 1), v*r.uniform(.15, 1), r.choice([.004, .006, .010]))
+    G_ = soft(g, 1.5)*np.clip(.72 + N(4, 1.2, 4, 60)*.30, 0, 1) + np.clip(N(5, 1.5, 2, 40)*.20 - .04, 0, 1)
+    Z, X = np.mgrid[0:H, 0:W]/K; warp = N(6, 1.5, 4, 90)
+    for x, z, q in ((.72, 1.92, .085), (2.36, 1.72, .06), (4.62, 2.05, .10), (5.2, 1.62, .05)):   # 飲料乾掉的一圈
+        D = np.hypot(X - x, (Z + .4 - z)*1.15)/q*(1 + warp*.10); G_ += np.clip((1.02 - D)*14, 0, 1)*.34; R_ += np.exp(-((D - 1)/.055)**2)*.42
+    m = new(); d = ImageDraw.Draw(m)
+    for _ in range(64):   # 口香糖
+        x, z, q, k = r.uniform(0, 6), where(), r.uniform(.007, .014), r.uniform(.72, 1); ph, v = r.uniform(0, 6.28, 3), int(r.uniform(150, 255)); pts = [(q*(1 + .16*math.sin(2*t + ph[0]) + .10*math.sin(3*t + ph[1]) + .06*math.sin(5*t + ph[2]))*np.array([math.cos(t), k*math.sin(t)])) for t in np.linspace(0, 6.28, 24)]
+        for o in (-6, 0, 6): d.polygon([((x + o + p[0])*K, row(z + p[1])) for p in pts], fill=v)
+    Image.fromarray((np.clip(np.stack([R_, G_, soft(m, .7)], -1), 0, 1)*255).astype(np.uint8)).save(OUT/'floor.webp', quality=82, method=6)
+ALL = {'terrazzo': 'terrazzo.webp', 'detail': 'detail.webp', 'wear': 'wear.webp', 'floor': 'floor.webp', 'marks': 'marks.webp', 'legend': 'legend.webp', 'moto': 'moto.webp', 'wall': '../img/wall.webp', 'pool': '../img/pool.webp', 'tape': '../img/tape.webp'}
 for f in sys.argv[1:] or ALL: globals()[f](); print(f, (OUT/ALL[f]).stat().st_size//1024, 'KB')

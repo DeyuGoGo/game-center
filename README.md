@@ -22,7 +22,7 @@ DeyuGoGo 的七款網頁遊戲，放在一間晚上的電動間裡。
 | --- | --- |
 | `docs/` | 網站本體，GitHub Pages 直接用這個資料夾 |
 | `src/` | 網頁與 3D 店面的程式；遊戲清單在 `src/games.js` |
-| `art/` | 海報、燈箱、字標、貼紙、膠帶、說明卡小圖（`still/`）的原圖 |
+| `art/` | 海報、燈箱、字標、貼紙、膠帶、頁尾的貓、說明卡小圖（`still/`）的原圖 |
 | `tools/` | 產生 `docs/` 的工具 |
 | `work/` | 錄影與烤光照的暫存，不進 git |
 
@@ -60,5 +60,5 @@ node tools/serve.mjs    # 在自己電腦上看：http://localhost:8330/
 - [three.js](https://threejs.org/)（MIT）
 - 字型 [jf open 粉圓](https://github.com/justfont/open-huninn-font)（SIL OFL 1.1），網站上只放用到的字
 - 機台外型參考 Sega Astro City、Blast City 與 Taito Egret II 的實機照片，模型是自己做的
-- 海報、燈箱插畫、街景、貼紙、膠帶與手寫紙條用 AI 產生
+- 海報、燈箱插畫、街景、貼紙、膠帶與手寫紙條用 AI 產生；頁尾的貓是照真貓的照片用 AI 畫的
 - 機台上播的都是遊戲本身的畫面；帕特邦那段是在自己電腦上用假帳號錄的，近景把介面藏起來
