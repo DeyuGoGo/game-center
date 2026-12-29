@@ -1,0 +1,11 @@
+// 組出 docs/：網頁、程式、字型、圖。場景與影片另外做（bake.sh、art.mjs、clips.py）。
+import { build } from 'esbuild'; import { createHash } from 'node:crypto'; import { mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync, readdirSync } from 'node:fs';
+import { lost, page } from '../src/page.js'; import { GAMES } from '../src/games.js'; import { svg } from '../src/lettering.js'; import { subset } from './font.mjs';
+process.chdir(new URL('..', import.meta.url).pathname); mkdirSync('docs/js', { recursive: true }); for (const f of readdirSync('docs/js')) rmSync('docs/js/' + f);
+const out = await build({ entryPoints: ['src/main.js'], bundle: true, splitting: true, format: 'esm', minify: true, outdir: 'docs/js', entryNames: '[name]-[hash]', chunkNames: '[name]-[hash]', metafile: true, target: ['es2022', 'safari16.4', 'chrome111', 'firefox115'], legalComments: 'none', banner: { js: '/* three.js: MIT, see ../three-license.txt */' }, supported: { 'import-attributes': true } });
+const files = Object.entries(out.metafile.outputs), main = files.find(([, o]) => o.entryPoint === 'src/main.js')[0].replace('docs/', '');
+const css = (await build({ entryPoints: ['src/style.css'], bundle: true, minify: true, write: false, external: ['*.woff2', '*.webp'], target: ['safari16.4', 'chrome111', 'firefox115'] })).outputFiles[0].text;
+const text = (page({ css: '', main: '', v: '' }) + lost({ v: '' })).replace(/<svg[\s\S]*?<\/svg>/g, '') + readFileSync('src/main.js', 'utf8') + readFileSync('src/door.js', 'utf8') + Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + '，。、；：？！「」『』（）～…';
+const font = subset('art/fonts/jf-openhuninn-2.1.ttf', text), v = createHash('sha1').update(font.file).digest('hex').slice(0, 8); writeFileSync('docs/font.woff2', font.file); copyFileSync('art/fonts/OFL.txt', 'docs/font-license.txt'); copyFileSync('node_modules/three/LICENSE', 'docs/three-license.txt');
+writeFileSync('docs/index.html', page({ css: css.trim().replace('font.woff2', `font.woff2?v=${v}`), main, v }).replace(/\n\s+/g, '\n')); writeFileSync('docs/404.html', lost({ v }).replace(/\n\s*/g, '\n')); writeFileSync('docs/.nojekyll', '');
+console.log('字型', (font.file.length / 1024).toFixed(1), 'KB', font.glyphs, '字，缺：', font.missing || '無'); for (const [n, o] of files) console.log(n, (o.bytes / 1024).toFixed(0), 'KB');

@@ -1,0 +1,33 @@
+<!doctype html>
+<html style="background:#050706" lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>嗝嗝堡跑腿</title>
+<script src="../door.js" data-id="burp" data-show="#panel.title" data-done="!#boot" data-loader="#boot"></script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body>
+<canvas id="world"></canvas>
+<p id="boot" role="status">開店中…</p>
+<script>addEventListener('error', () => { const note = document.getElementById('boot'); if (note) note.textContent = '這裡開不了 3D 畫面，換個瀏覽器試試。'; }, true);</script>
+<div id="hud">
+  <div id="clock"><img alt=""><div><b id="time"></b><span id="cash"></span></div></div>
+  <div id="light"><i></i><b></b></div>
+  <details id="slip" open></details>
+  <button id="mute" aria-label="靜音">聲音 開</button>
+  <div id="marker" hidden><i></i><span></span></div>
+  <div class="warn left" aria-hidden="true"></div><div class="warn right" aria-hidden="true"></div>
+  <div id="heat" hidden><span>熱度</span><i></i><i></i><i></i><i></i><i></i></div>
+  <p id="goal"></p>
+  <button id="act" hidden><kbd>E</kbd><span></span></button>
+  <div id="stick" aria-hidden="true"><i></i></div>
+</div>
+<div id="say" role="status" hidden><img alt=""><p></p></div>
+<div id="veil"><section id="panel" role="dialog" aria-label="嗝嗝堡" tabindex="-1"></section></div>
+<div id="wipe" aria-hidden="true" hidden></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
