@@ -35,7 +35,7 @@ export const page = ({ css, main, v }) => `<!doctype html>
 <style>${css}</style>
 <script>{ const c = document.documentElement.classList; c.add('js'); if (/^#(${SPOTS.map(g => g.id).join('|')})$/.test(location.hash)) c.add('deep');
     // 主程式沒載到：重來兩次，還是不行就只留照片和目錄
-    addEventListener('error', e => { if (e.target.tagName !== 'SCRIPT') return; const n = +sessionStorage.again || 0; if (n > 1) return c.add('flat'); sessionStorage.again = n + 1; setTimeout(() => location.reload(), 700 * (n + 1)); }, true); }</script>
+    addEventListener('error', e => { if (e.target.tagName !== 'SCRIPT' || !e.target.src.startsWith(location.origin)) return; const n = +sessionStorage.again || 0; if (n > 1) return c.add('flat'); sessionStorage.again = n + 1; setTimeout(() => location.reload(), 700 * (n + 1)); }, true); }</script>
 <script type="module" src="${main}"></script>
 </head>
 <body>

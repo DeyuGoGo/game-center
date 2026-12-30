@@ -1,13 +1,13 @@
 // 站內遊戲共用（build.mjs 打包成 docs/play/door.js）：
 // 進來時先留著機台螢幕上最後那一格，遊戲準備好了再淡掉；開頭畫面的角落放一塊「回店裡」。
 // 設定寫在 script 標籤上：id＝哪一台、show＝看得到這個元素時才放牌子、done＝出現這個元素（前面加 ! 是消失）就算準備好、loader＝遊戲自己的載入畫面
-import { again, get, opened, redo } from './again.js';
+import { again, get, opened, own, redo } from './again.js';
 const me = document.currentScript, { id, show, done, loader } = me.dataset, root = document.documentElement, shop = new URL('../', me.src).href; let pic = null;
 try { pic = sessionStorage.getItem('shop'); sessionStorage.removeItem('shop'); } catch { /* 不給存就不留底圖 */ }
 // 遊戲自己抓的檔案、圖片漏掉了也照樣再拿；程式或樣式漏掉就整頁重來，底圖留著
 window.fetch = get; const guard = i => (i.addEventListener('error', again), i); window.Image = new Proxy(window.Image, { construct: (T, a) => guard(new T(...a)) });
 for (const k of ['createElement', 'createElementNS']) { const make = document[k]; document[k] = function (...a) { const e = make.apply(this, a); return e instanceof HTMLImageElement ? guard(e) : e; }; }
-addEventListener('error', e => { const t = e.target; if (t.tagName === 'SCRIPT' || t.rel === 'stylesheet') redo(() => { if (pic) sessionStorage.setItem('shop', pic); }); else again(e); }, true); addEventListener('DOMContentLoaded', opened);
+addEventListener('error', e => { const t = e.target; if (t.tagName === 'SCRIPT' && own(t.src) || t.rel === 'stylesheet' && own(t.href)) redo(() => { if (pic) sessionStorage.setItem('shop', pic); }); else again(e); }, true); addEventListener('DOMContentLoaded', opened);
 const css = document.createElement('style'); css.textContent = `
 @font-face { font-family: "Shop"; src: url(${shop}font.woff2) format("woff2"); font-display: swap; }
 .to-shop { position: fixed; z-index: 60; right: max(16px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); display: none; align-items: center; gap: 9px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 22px; background: #f3ead2; color: #17181a; font: 17px/1 Shop, sans-serif; letter-spacing: 0; text-decoration: none; box-shadow: 0 2px 12px rgb(0 0 0 / .4); }

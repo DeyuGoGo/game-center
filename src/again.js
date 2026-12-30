@@ -1,6 +1,6 @@
 // GitHub 第一次送檔案偶爾會回 503。這裡檔案多，漏一個就開不起來，所以等一下再拿，最多再試四次。
 export const nap = n => new Promise(go => setTimeout(go, 400 * 2 ** n * (.7 + Math.random() * .6))); const MOST = 4, bare = window.fetch.bind(window);
-const own = u => { try { const v = new URL(u, document.baseURI); return v.origin === location.origin && v.protocol.startsWith('http') ? v : null; } catch { return null; } };
+export const own = u => { try { const v = new URL(u, document.baseURI); return v.origin === location.origin && v.protocol.startsWith('http') ? v : null; } catch { return null; } };
 
 // 用法跟 fetch 一樣；別的網站的、不是拿檔案的照原本
 export async function get(what, how) {
