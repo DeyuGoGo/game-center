@@ -1,19 +1,22 @@
 // 螢幕上的畫面：一支八格的影片給整排，站到某一台前面再換成那台自己的清楚版。兩支時間軸一樣，換的時候看不出來。
+import { nap, take } from './again.js';
 import { Screens } from './shop/screens.js';
 const video = () => Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'auto' });
 const size = v => { v.width = v.videoWidth; v.height = v.videoHeight; };   // three 讀的是這兩個，影片預設是 0
 // 每換一格就叫一次；舊瀏覽器沒有這個功能，改看播放時間有沒有動
 const watch = (v, call) => { let dead = false, last = -1; const ready = () => v.readyState > 1 && v.videoWidth > 0; const step = v.requestVideoFrameCallback ? () => { if (dead) return; if (ready()) call(); v.requestVideoFrameCallback(step); } : () => { if (dead) return; if (ready() && v.currentTime !== last) { last = v.currentTime; call(); } requestAnimationFrame(step); }; v.requestVideoFrameCallback ? v.requestVideoFrameCallback(step) : step(); return () => { dead = true; }; };
-const picture = async url => { const i = new Image(); i.src = url; await i.decode(); return Screens.texture(i); };
+const picture = async url => { const at = URL.createObjectURL(await (await take(url)).blob()), i = new Image(); i.src = at; try { await i.decode(); } finally { URL.revokeObjectURL(at); } return Screens.texture(i); };
 
 export class Feed {
   // small：手機用小支的影片；saving：省流量，只放靜止畫面；onBlock：瀏覽器不給自動播
   constructor(base, shop, { small = false, saving = false, onBlock = () => {} } = {}) { Object.assign(this, { base, shop, saving, onBlock }); this.tail = small ? '-s.mp4' : '.mp4'; this.crt = shop.mat.crt.uniforms; this.mix = this.goal = this.turn = 0; this.want = null; this.stopped = true; this.fresh = false; }
   async still() { this.shop.setAtlas(await picture(`${this.base}atlas.webp`)); this.fresh = true; }
   async play(v) { try { await v.play(); } catch (e) { if (e.name === 'NotAllowedError' && !this.stopped) { this.stop(true); this.onBlock(); } } }
+  // 影片漏掉也再抓幾次，都抓不到才算壞
+  retry(v, lost) { let n = 0; v.addEventListener('loadeddata', () => { n = 0; }); v.addEventListener('error', () => { if (!v.src) return; if (n > 3) return lost?.(); const src = v.src; nap(n++).then(() => { if (!v.error || v.src !== src) return; v.load(); if (!this.stopped) this.play(v); }); }); }
   // 開始放；第一次按下去才會去抓影片
   start() {
-    this.stopped = false; if (!this.row) { const v = this.row = video(); this.near = video(); v.src = `${this.base}atlas${this.tail}`; v.addEventListener('error', () => { this.broken = true; });
+    this.stopped = false; if (!this.row) { const v = this.row = video(); this.near = video(); this.retry(v, () => { this.broken = true; }); this.retry(this.near); v.src = `${this.base}atlas${this.tail}`;
       watch(v, () => { if (!this.live) { size(v); this.live = Screens.texture(v); this.shop.setAtlas(this.live); this.want = null; } this.live.needsUpdate = true; this.shop.fresh = true; this.fresh = true; }); }
     if (this.near.paused && !this.near.src) this.near.load();   // 手機要在按下去的當下先碰過，之後才准自己播
     this.play(this.row); if (this.near.src && this.shown) this.play(this.near);

@@ -33,7 +33,9 @@ export const page = ({ css, main, v }) => `<!doctype html>
 <link rel="preload" href="font.woff2?v=${v}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/push.webp" as="image">
 <style>${css}</style>
-<script>{ const c = document.documentElement.classList; c.add('js'); if (/^#(${SPOTS.map(g => g.id).join('|')})$/.test(location.hash)) c.add('deep'); }</script>
+<script>{ const c = document.documentElement.classList; c.add('js'); if (/^#(${SPOTS.map(g => g.id).join('|')})$/.test(location.hash)) c.add('deep');
+    // 主程式沒載到：重來兩次，還是不行就只留照片和目錄
+    addEventListener('error', e => { if (e.target.tagName !== 'SCRIPT') return; const n = +sessionStorage.again || 0; if (n > 1) return c.add('flat'); sessionStorage.again = n + 1; setTimeout(() => location.reload(), 700 * (n + 1)); }, true); }</script>
 <script type="module" src="${main}"></script>
 </head>
 <body>

@@ -1,3 +1,4 @@
+import { take } from '../again.js';
 import { CubeCamera, MeshBasicMaterial, CubeTexture, DataTexture, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, NoToneMapping, PerspectiveCamera, RGBAFormat, FloatType, NearestFilter, Scene, Vector3, WebGLCubeRenderTarget, WebGLRenderer, LinearSRGBColorSpace } from 'three';
 import { geometry, texture } from './load.js';
 import { materials, shared } from './materials.js';
@@ -16,7 +17,7 @@ export class Shop {
     const d = new Float32Array(8 * 8 * 4); palette.forEach((row, i) => row.forEach((c, k) => d.set([...lin(c), 1], (i * 8 + k) * 4))); const t = new DataTexture(d, 8, 8, RGBAFormat, FloatType); t.minFilter = t.magFilter = NearestFilter; t.needsUpdate = true; shared.uPalette.value = t;
   }
   async load(tick = () => {}) {
-    const b = this.base, head = await (await fetch(b + 'shop.json')).json(); let done = 0; const jobs = [], add = p => { jobs.push(p); return p.then(v => { tick(++done / jobs.length); return v; }); };
+    const b = this.base, head = await (await take(b + 'shop.json')).json(); let done = 0; const jobs = [], add = p => { jobs.push(p); return p.then(v => { tick(++done / jobs.length); return v; }); };
     const aniso = Math.min(8, this.gl.capabilities.getMaxAnisotropy()), T = (n, o) => add(texture(`${b}${n}.webp`, o));
     const [cab, panel, room, lightCab, warmCab, glowCab, lightRoom, warmRoom, g0, g1, g2, stone, detail, marquee, cards, posters, sticker, sign, street, moto, wear, marks, legend, floor] = await Promise.all([add(geometry(b + 'cab.bin', head.cab, CABS)), add(geometry(b + 'panel.bin', head.panel)), add(geometry(b + 'room.bin', head.env)),
       T('light-cab'), T('warm-cab'), T('glow-cab'), T('light-room'), T('warm-room'), T('glow-room-0'), T('glow-room-1'), T('glow-room-2'), T('terrazzo', { repeat: true, mips: true, aniso }), T('detail', { repeat: true, mips: true, aniso: 4 }), T('marquee', { mips: true, aniso }), T('cards', { mips: true, aniso }), T('posters', { mips: true, aniso }), T('sticker', { mips: true }), T('sign', { mips: true, aniso }), T('street', { mips: true, aniso }), T('moto', { mips: true, aniso: 4 }), T('wear', { repeat: true, mips: true, aniso }), T('marks', { mips: true, aniso }), T('legend', { mips: true, aniso, one: true }), T('floor', { repeat: true, mips: true, aniso })]);

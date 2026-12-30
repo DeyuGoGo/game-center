@@ -21,5 +21,5 @@ for (const id of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(G
   // 網頁底色先寫死成黑的，換頁那一下才不會閃白
   writeFileSync(page, html.replace(/<html(?![^>]*style)/, '<html style="background:#050706"').replace('</title>', () => `</title>\n<script src="../door.js" data-id="${id}" ${g.door}></script>${/rel=["']?(shortcut )?icon/.test(html) ? '' : '\n<link rel="icon" href="../../favicon.svg" type="image/svg+xml">'}`));
   if (existsSync(join(to, 'vendor')) && !walk(join(to, 'vendor')).some(f => /licen[sc]e/i.test(f))) cpSync(join(import.meta.dirname, '../node_modules/three/LICENSE'), join(to, 'vendor/three-LICENSE.txt'));
-  cpSync(join(import.meta.dirname, '../src/door.js'), join(OUT, 'door.js')); const all = walk(to); console.log(id, all.length, '個檔', (all.reduce((s, f) => s + statSync(f).size, 0) / 1048576).toFixed(1), 'MB');
+  const all = walk(to); console.log(id, all.length, '個檔', (all.reduce((s, f) => s + statSync(f).size, 0) / 1048576).toFixed(1), 'MB');
 }

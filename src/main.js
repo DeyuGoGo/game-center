@@ -1,4 +1,5 @@
 // 頁面本身：捲動、按鈕、鍵盤。店面 3D 在 stage.js，載好才接上；載不了就只剩照片跟目錄，一樣能玩。
+import { again, opened, redo } from './again.js';
 import { GAMES, SPOTS } from './games.js';
 const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const walk = $('.walk'), box = $('.stage'), canvas = $('canvas'), ui = $('.ui'), hello = $('.hello'), cards = $$('.card'), names = $$('.names a'), stops = $$('.stop'), tag = $('.tag'), pause = $('.pause'), cover = $('.cover'), [prev, next] = $$('.turn'), LAST = stops.length - 1;
@@ -93,7 +94,7 @@ function able() { try { const g = document.createElement('canvas').getContext('w
 async function open() {
   if (!able()) return root.classList.add('flat'); const go = $('.push', hello), or = $('.or', hello), dark = $('.dark'), late = setTimeout(() => shop || root.classList.add('flat'), 60000);
   try {
-    const { Stage } = await import('./stage.js'); measure();
+    const { Stage } = await import('./stage.js').catch(e => { redo(); throw e; }); opened(); measure();
     const s = new Stage(canvas, { games: GAMES, palette: SPOTS.map(g => g.palette), calm: still.matches, at: where(), onMove: follow, onBlock: blocked }); await s.load(t => { or.textContent = Math.round(t * 100) + '%'; dark.textContent = '開燈中 ' + or.textContent; }); clearTimeout(late); root.classList.remove('flat'); go.classList.remove('wait'); $('b', go).textContent = '逛一圈'; or.textContent = '或往下滑'; window.shop = shop = s; measure(); shop.p = shop.goal = where(); rest = Math.round(shop.p);
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); shop.sleep(true); shop = null; root.classList.remove('on'); root.classList.add('flat'); });
     if (root.dataset.still) return; s.start({ flicker: where() < .5 }); requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('on'))); pause.hidden = false; say(); follow(s);
@@ -104,4 +105,6 @@ async function open() {
 const shot = $('.spot'), upright = matchMedia('(max-aspect-ratio: 6/5)'), spot = k => { const url = `img/at-${stops[k].id}${upright.matches ? '-s' : ''}.webp`; if (shot.getAttribute('src') !== url) shot.src = url; };
 // 3D 還沒好的時候：捲到哪台就先看哪台的文字，按鈕也能用
 function early() { if (shop || root.classList.contains('flat')) return; const k = rest = Math.round(where()); root.classList.toggle('deep', k > 0); root.classList.toggle('last', k === LAST); if (k > 0) spot(k); hello.inert = k > 0; cards.forEach((c, i) => { c.style.setProperty('--x', '0px'); c.inert = i !== k - 1; }); }
+// 圖片漏掉的再拿一次；有些在這支程式跑之前就失敗了
+addEventListener('error', again, true); for (const i of document.images) if (i.complete && i.currentSrc && !i.naturalWidth) i.src += '';
 measure(); early(); resized(); addEventListener('resize', resized); const sizes = new ResizeObserver(resized); sizes.observe(canvas); sizes.observe(walk); open();
