@@ -15,9 +15,9 @@ const card = (g, i) => `
 // 牆上的海報：每張貼的高低、歪的角度、用哪種膠帶、怎麼黏都不一樣。膠帶一條是 [角度, 左右, 上下]，斜的黏角、直的跨過上緣
 const TAPE = [[[-38, -9, -1.6], [44, -9, -1.4]], [[-84, -5, -2.4], [87, -4, -2.9]], [[-46, -10, -1], [33, -8, -2]], [[-31, -8, -2.2], [94, -5, -2.6]], [[-92, -4, -2.8], [39, -9, -1.7]], [[-42, -9, -1.3], [51, -10, -1]], [[-35, -8, -1.9], [47, -9, -1.5]]];
 const hang = n => { const i = n % 7; const [[a, ax, ay], [b, bx, by]] = TAPE[i]; return Object.entries({ r: [-1.6, 1.1, -.6, 1.9, .9, -1.8, 1.3][i] + 'deg', y: [0, 34, 10, 46, 18, -8, 38][i] + 'px', s: [100, 94, 100, 92, 97, 100, 95][i] + '%', n: [7, 2, 15, 1, 4, 20, 12][i] + '%', c: [1, .25, .8, 0, .3, 0, .6][i], t: i * 5 % 6, u: (i * 5 + 3) % 6, w: [0, 1, 0, 3, 1, 2, 0][i], a: a + 'deg', ax: ax + '%', ay: ay + '%', b: b + 'deg', bx: bx + '%', by: by + '%' }).map(([k, v]) => `--${k}:${v}`).join(';'); };
-const CURL = ['goddess', 'mid'];   // 這兩張有一角翹起來，影子要照著紙的形狀（tools/paper.py）
+const CURL = ['goddess'];   // 這張有一角翹起來，影子要照著紙的形狀（tools/paper.py）
 const flyer = (g, i) => `
-      <li style="${hang(i)}"><a href="${g.url}"><span class="sheet${CURL.includes(g.id) ? ' curl' : ''}"><img src="img/poster-${g.id}.webp" srcset="img/poster-${g.id}-s.webp 480w, img/poster-${g.id}.webp 960w" sizes="(max-width:700px) 44vw, (max-width:1100px) 30vw, 22vw" width="960" height="1440" alt="" loading="lazy" decoding="async"><b></b><i></i><i></i></span><span class="note"><h3>${esc(g.name)}</h3><p>${esc(g.kind)}</p><p class="meta"><span>${esc(g.players)}</span> <span>${esc(g.time)}</span> <span>${g.phone ? '電腦、手機' : '電腦'}</span></p>${g.by ? `<p>${esc(g.by)}製作</p>` : ''}</span></a></li>`;
+      <li style="${hang(i)}"><a href="${g.url}"><span class="sheet${CURL.includes(g.id) ? ' curl' : ''}"><img src="img/poster-${g.id}.webp" srcset="img/poster-${g.id}-s.webp 480w, img/poster-${g.id}.webp 960w" sizes="(max-width:700px) 44vw, min(29vw, 360px)" width="960" height="1440" alt="" loading="lazy" decoding="async"><b></b><i></i><i></i></span><span class="note"><h3>${esc(g.name)}</h3><p>${esc(g.kind)}</p><p class="meta"><span>${esc(g.players)}</span> <span>${esc(g.time)}</span> <span>${g.phone ? '電腦、手機' : '電腦'}</span></p>${g.by ? `<p>${esc(g.by)}製作</p>` : ''}</span></a></li>`;
 const arrow = d => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="${d < 0 ? 'M15 4.5 7.5 12 15 19.5' : 'M9 4.5 16.5 12 9 19.5'}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 export const page = ({ css, main, v }) => `<!doctype html>
 <html lang="zh-Hant-TW">
@@ -80,7 +80,7 @@ ${SPARE ? '<li class="paper" style="--r:-1.4deg"><img src="img/paper.webp" width
 </body>
 </html>
 `;
-// 網址打錯時看到的頁面（GitHub Pages 會拿 404.html 來用）：第八台「調整中」當背景
+// 網址打錯時看到的頁面（GitHub Pages 會拿 404.html 來用）：最後一台「調整中」當背景
 export const lost = ({ v }) => `<!doctype html>
 <html lang="zh-Hant-TW">
 <head>

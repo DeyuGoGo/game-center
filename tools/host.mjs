@@ -6,9 +6,7 @@ const GAMES = {
   burp: { from: 'Game21', door: 'data-show="#panel.title" data-done="!#boot" data-loader="#boot"', take: ['index.html', 'style.css', 'src', 'assets', 'vendor'] },
   goddess: { from: 'Game25', door: 'data-show=".screen.title:not(.off)" data-done="#loading:is(.done, .slide)" data-loader="#loading"', take: ['index.html', 'favicon.svg', 'src', 'ui', 'assets', 'vendor'], fix: {
     // 靜態網站沒有連線伺服器：開頭只留「自己玩」
-    'src/ui/title.js': [["        button('.main', '開房間', () => app.host(), '把代碼給朋友，最多 8 個人'),\n", ''], [/        el\('form\.join'.*'加入'\)\),\n/, ''], ["button('', '自己玩'", "button('.main', '自己玩'"]] } },
-  mid: { from: 'Game11/v2', door: 'data-show="#lobby:not([hidden])" data-done="#roster > *"', take: ['index.html', 'style.css', 'src'], fix: { 'index.html': [['<title>中路合戰 v2</title>', '<title>中路合戰</title>']], 'style.css': [['#console { position: absolute;', '#console { grid-template-rows: minmax(0, 1fr); position: absolute;']] } },
-  trio: { from: 'Game9', door: 'data-show="#panel" data-done="#panel > *" data-low', take: ['index.html', 'style.css', 'src', 'art/battle', 'art/fields', 'art/portraits'], fix: { 'index.html': [['<title>三人小隊｜戰鬥原型</title>', '<title>三人小隊</title>']] } }
+    'src/ui/title.js': [["        button('.main', '開房間', () => app.host(), '把代碼給朋友，最多 8 個人'),\n", ''], [/        el\('form\.join'.*'加入'\)\),\n/, ''], ["button('', '自己玩'", "button('.main', '自己玩'"]] } }
 };
 const skip = f => !/(^|\/)(\.DS_Store|\.git|node_modules)(\/|$)|\.(md|map|psd|py|flac)$/.test(f);
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);

@@ -62,7 +62,7 @@ def wear(W=2048, H=1024):  # 用久了的痕跡。R：門板上的擦痕、鞋�
     smear = np.clip(big(42, 1.6, 1, 24)*.5 - .25, 0, 1)*np.linspace(0, 1, H)[:, None]**2*.55; R_ = np.clip(R_ + smear, 0, 1)
     G_, B_ = np.zeros((H, W)), np.zeros((H, W)); w, h = W//4, H//2; X = np.linspace(-.345, .345, w)[None]; Z = np.linspace(.64, .925, h)[:, None]
     front = .772 + .9954*np.minimum(.119, .121 - .0684*np.abs(X)); inside = front - Z; soft = lambda a, b, x: np.clip((x - a)/(b - a), 0, 1)   # 檯面鐵板的前緣在哪
-    for i in range(8):
+    for i in range(len(PANEL)):
         n1, n2 = big(50 + i, 1.1, 3, 90)[:h, :w], big(60 + i, .5, 20, 300)[:h, :w]; warp = big(80 + i, 1.6, 2, 16)[:h, :w]; g = np.zeros((h, w)); b = np.zeros((h, w)); hand = np.zeros((1, w))
         for kind, x, v, *_ in PANEL[i]:   # 零件外圈磨一環（靠玩家那側多一點）、手掌靠的地方一片
             R1, wide, a = {'stick': (.022, .024, 1), 'ball': (.055, .014, .95), 'big': (.034, .015, .9), 'button': (.017, .012, .75), 'key': (.026, .006, .25)}.get(kind, (0, 1, 0)); z = .772 - v
@@ -93,7 +93,7 @@ def legend(W=1024, H=424):  # 檯面的標籤（白膠帶黑字）與鍵帽上�
     sheet.convert('RGB').save(OUT/'legend.webp', quality=88, method=6)
 def marks(C=256):  # 機台上的貼紙與紙膠帶，4 × 4 格；第 i 台用第 2i、2i+1 格（cab.js 的 MARKS）。最後一格是塑膠杯上的印刷
     tint = lambda s: Image.merge('RGBA', [c.point(lambda v, g=g: min(255, int(v*g))) for c, g in zip(s.split()[:3], (1.10, 1.16, 1.34))] + [s.split()[3]])   # 紙膠帶調白一點，才不會跟機身同色
-    names = ['whale', None, 'tape-wait', 'cat', 'burger', None, 'moon', None, 'paw', 'tape-drink', None, 'swords', 'trio', 'tape-soft', 'star', None]; sheet = Image.new('RGBA', (C*4, C*4), (0, 0, 0, 0))
+    names = ['whale', None, 'tape-wait', 'cat', 'burger', None, 'moon', None, 'paw', 'tape-drink', 'star', None]; sheet = Image.new('RGBA', (C*4, C*4), (0, 0, 0, 0))
     for i, k in enumerate(names):
         if k: s = Image.open(ROOT/f'art/marks/{k}.webp').convert('RGBA'); s = tint(s) if 'tape' in k else s; s.thumbnail((C - 8, C - 8), Image.LANCZOS); sheet.paste(s, (i % 4*C + (C - s.width)//2, i//4*C + (C - s.height)//2))
     S = 4; cup = Image.new('RGBA', (C*S, C*S), (0, 0, 0, 0)); d = ImageDraw.Draw(cup); paper, ink = (247, 236, 208, 255), (196, 38, 26, 255); f = ImageFont.truetype(str(ROOT/'art/fonts/jf-openhuninn-2.1.ttf'), 88*S); m = C*S//2

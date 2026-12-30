@@ -2,6 +2,7 @@ import { CubeCamera, MeshBasicMaterial, CubeTexture, DataTexture, HalfFloatType,
 import { geometry, texture } from './load.js';
 import { materials, shared } from './materials.js';
 import { Post } from './post.js';
+import { CABS } from '../scene/layout.js';
 import { Screens } from './screens.js';
 
 const lin = h => [h >> 16 & 255, h >> 8 & 255, h & 255].map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
@@ -17,7 +18,7 @@ export class Shop {
   async load(tick = () => {}) {
     const b = this.base, head = await (await fetch(b + 'shop.json')).json(); let done = 0; const jobs = [], add = p => { jobs.push(p); return p.then(v => { tick(++done / jobs.length); return v; }); };
     const aniso = Math.min(8, this.gl.capabilities.getMaxAnisotropy()), T = (n, o) => add(texture(`${b}${n}.webp`, o));
-    const [cab, panel, room, lightCab, warmCab, glowCab, lightRoom, warmRoom, g0, g1, g2, stone, detail, marquee, cards, posters, sticker, sign, street, moto, wear, marks, legend, floor] = await Promise.all([add(geometry(b + 'cab.bin', head.cab, 8)), add(geometry(b + 'panel.bin', head.panel)), add(geometry(b + 'room.bin', head.env)),
+    const [cab, panel, room, lightCab, warmCab, glowCab, lightRoom, warmRoom, g0, g1, g2, stone, detail, marquee, cards, posters, sticker, sign, street, moto, wear, marks, legend, floor] = await Promise.all([add(geometry(b + 'cab.bin', head.cab, CABS)), add(geometry(b + 'panel.bin', head.panel)), add(geometry(b + 'room.bin', head.env)),
       T('light-cab'), T('warm-cab'), T('glow-cab'), T('light-room'), T('warm-room'), T('glow-room-0'), T('glow-room-1'), T('glow-room-2'), T('terrazzo', { repeat: true, mips: true, aniso }), T('detail', { repeat: true, mips: true, aniso: 4 }), T('marquee', { mips: true, aniso }), T('cards', { mips: true, aniso }), T('posters', { mips: true, aniso }), T('sticker', { mips: true }), T('sign', { mips: true, aniso }), T('street', { mips: true, aniso }), T('moto', { mips: true, aniso: 4 }), T('wear', { repeat: true, mips: true, aniso }), T('marks', { mips: true, aniso }), T('legend', { mips: true, aniso, one: true }), T('floor', { repeat: true, mips: true, aniso })]);
     const m = this.mat = materials({ lightCab, warmCab, glowCab, lightRoom, warmRoom, glowRoom: [g0, g1, g2], stone, marquee, cards, posters, sticker, sign, street, moto, wear, marks, legend, floor }, cab, room);
     shared.uDetail.value = detail; shared.uGlow.value = this.screens.glow.texture; shared.uSoft.value = this.screens.soft[0].texture;

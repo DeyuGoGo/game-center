@@ -7,9 +7,7 @@ LOOK = {
     'await': dict(edge=17, wave=.050, gloss=.085, crease=2),
     'burp': dict(edge=17, wave=.030, gloss=.070),
     'goddess': dict(edge=0, folds=([.5], [.5]), deep=.085, crack=.7, gloss=.050, curl=(-1, 128, 27)),
-    'paw': dict(edge=22, folds=([.5], []), deep=.090, crack=.5, crease=5, fade=.05),
-    'mid': dict(edge=15, folds=([.252, .5, .748], [.5]), deep=.130, crack=.9, crease=4, fade=.14, sun=.8, curl=(1, 176, 33)),
-    'trio': dict(edge=13, wave=.034, crease=8, fade=.06, sun=.25, gloss=.040)}
+    'paw': dict(edge=22, folds=([.5], []), deep=.090, crack=.5, crease=5, fade=.05)}
 LAMP = np.array([.26, -.70, .66]); LAMP /= np.linalg.norm(LAMP); PAPER = np.array([.83, .80, .71])   # 光從上面來，偏右一點
 lin = lambda a: np.where(a <= .04045, a/12.92, ((a + .055)/1.055)**2.4); srgb = lambda a: np.where(a <= .0031308, a*12.92, 1.055*np.maximum(a, 1e-9)**(1/2.4) - .055)
 step = lambda a, b, x: (lambda t: t*t*(3 - 2*t))(np.clip((x - a)/(b - a), 0, 1))

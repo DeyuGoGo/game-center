@@ -39,7 +39,7 @@ def one(i):
     fillC = filler(f'cab{i}', S); a = load(f'cab{i}'); y, x = i//4*S, i%4*S; st = fillC(tube(a)); L[y:y+S, x:x+S] = enc(st, RANGE); wm = fillC(warm(a)); W[y//2:(y+S)//2, x//2:(x+S)//2] = enc(half(wm), WARM); m = fillC(a[..., 3:5, :].reshape(S, S, 8))
     pad = np.zeros((S, S), np.float32); M[y:y+S, x:x+S] = enc(np.stack([m[..., i-1] if i else pad, m[..., i], m[..., i+1] if i < 7 else pad], -1), SCREEN); return np.concatenate([np.percentile(st[st.sum(-1) > 0], [50, 90, 99, 99.9]), np.percentile(wm[st.sum(-1) > 0], [50, 90, 99, 99.9])])
 with ThreadPoolExecutor(4) as ex:
-    for r in ex.map(one, range(8)): top.append(r)
+    for r in ex.map(one, range(sc['cabs'])): top.append(r)
 print('機台亮度 中位/90/99/99.9%', np.round(np.mean(top, 0), 2))
 e = load('env'); st = fillE(tube(e)); wm = fillE(warm(e)); print('店面亮度', np.round(np.percentile(st[st.sum(-1) > 0], [50, 90, 99, 99.9]), 2), np.round(np.percentile(wm[st.sum(-1) > 0], [50, 90, 99, 99.9]), 2))
 m = fillE(e[..., 3:5, :].reshape(sc['envSize'], sc['envSize'], 8))

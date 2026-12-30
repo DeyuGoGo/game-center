@@ -15,9 +15,7 @@ CUT = {
   'await': dict(shift=150, parts=[(0, 36), (80, 152), (157, 233), (235, 275), (278, 362), (366, 418)]),
   'burp': dict(shift=20, parts=[(0, 61), (75, 124), (229, 324), (170, 229), (324, 420)]),
   'goddess': dict(shift=205, parts=[(0, 45), (75, 164), (164, 234), (240, 301), (319, 414)]),
-  'paw': dict(shift=350, parts=[(0, 360)], tone=(.94, 1.5, 1.22)),
-  'mid': dict(shift=250, parts=[(0, 360)]),
-  'trio': dict(shift=10, parts=[(0, 360)]) }
+  'paw': dict(shift=350, parts=[(0, 360)], tone=(.94, 1.5, 1.22)) }
 
 def tool(name):  # 用到才編
     src, out = ROOT/f'tools/{name}.swift', ROOT/f'work/bin/{name}'; out.parent.mkdir(parents=True, exist_ok=True)

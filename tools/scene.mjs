@@ -100,7 +100,7 @@ function web(name, g, lm, size, classes, like = null) {
   const parts = [P, N, T, L, I], total = parts.reduce((s, a) => s + (a.byteLength + 3 & ~3), 0), out = new Uint8Array(total); let o = 0; const off = []; for (const a of parts) { off.push(o); out.set(new Uint8Array(a.buffer, a.byteOffset, a.byteLength), o); o += a.byteLength + 3 & ~3; }
   writeFileSync(`${WEB}${name}.bin`, out); return { count: n, index: g.idx.length, groups, wide: n > 65535, lo, hi, u0, u1, off };
 }
-// 八台的控制零件併成一份；材質編號加 (第幾台 + 1) × 64，著色器才知道是哪台的
+// 每台的控制零件併成一份；材質編號加 (第幾台 + 1) × 64，著色器才知道是哪台的
 const all = new cab.constructor(), allLM = new Float32Array(parts.reduce((s, p) => s + p.g.count * 2, 0)); all.owner = []; { let at = 0; parts.forEach(({ g, lm }, i) => { all.append(g); allLM.set(lm, at); at += lm.length; for (let k = 0; k < g.count; k++) all.owner.push(i); }); } all.uv.fill(0);
 const body = web('cab', cab, lc, CAB_SIZE, [[], [M.screen], [M.marquee]]);
 const head = { cab: body, panel: web('panel', all, allLM, CAB_SIZE, [[]], body), env: web('room', env, le, ENV_SIZE, [[], [R.tube, R.signFace, R.street], [R.floor], [R.glass]]), roomCount, stoolAt };

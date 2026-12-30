@@ -1,17 +1,17 @@
 // 店面：磨石子地、薄荷綠漆牆、日光燈、招牌、鋁門。機台沿 x 排，靠著 z = 0 的牆。
 import { Geo, ring, mix, fillet, tube } from './geo.js';
 import { onFace, glassD, faceNormal, TUBE } from './cab.js';
-import { CABS, cabX } from './layout.js'; import { SPARE } from '../games.js';
+import { CABS, LAST, cabX } from './layout.js'; import { SPARE } from '../games.js';
 
 export const R = { panel: 22, tapeWhite: 23, tapeMint: 24, tapeGlass: 25, clockFace: 54, coin: 55, cup: 56, cable: 57, paper: 58, tape: 59, straw: 60, floor: 32, mint: 33, white: 34, line: 35, ceil: 36, beam: 37, pipe: 38, tube: 39, batten: 40, signFrame: 41, signFace: 42, alu: 43, glass: 44, street: 45, poster: 46, box: 47, skirt: 48, far: 49, rod: 50, cap: 51, brass: 52, clip: 53 };
-export const ROOM = { x0: -3.2, x1: 10.6, d: 4.5, h: 2.86, dado: 1.86, beams: [2.1, 6.1], beamH: .26, beamW: .3 };
+export const ROOM = { x0: -3.2, x1: LAST + 3.6, d: 4.5, h: 2.86, dado: 1.86, beams: [2.1, LAST + .3], beamH: .26, beamW: .3 };
 // 日光燈：垂直於牆，雙管。第一盞在門口鏡頭的背後，照亮第一台的正面
-export const LAMPS = [-2.4, .6, 4.1, 8.1], TUBES = LAMPS.flatMap(x => [-.055, .055].map(o => ({ x: x + o, y: 2.655, z0: 1.12, z1: 2.32, r: .0135 }))).map((t, i) => ({ ...t, e: [1, .93, .97, 1, 1, .62, .95, 1][i] }));   // e：燈管新舊不一，多亮
+export const LAMPS = [-2.4, .6, 4.1, LAST + 1.5], TUBES = LAMPS.flatMap(x => [-.055, .055].map(o => ({ x: x + o, y: 2.655, z0: 1.12, z1: 2.32, r: .0135 }))).map((t, i) => ({ ...t, e: [1, .93, .97, 1, 1, .62, .95, 1][i] }));   // e：燈管新舊不一，多亮
 export const SIGN = { c: [3.42, 2.19, 1.36], w: 2.05, h: .56, t: .15, yaw: -Math.PI / 2 + .52, red: -.158 }; // 面朝開場的鏡頭
 export const DOOR = { z0: .95, z1: 3.25, h: 2.12, open: .62 };
-export const STREET = { edge: 10.76, far: 24.76, z0: -10.4, z1: 9.3, top: 7.4 };   // 門外的地從哪到哪、對街房子在哪、左右多寬、多高
-export const MOTO = { x: 12.4, z: 1.95, w: 1.85, ratio: .716 };   // 停在店門口的機車：離門多遠、車頭停到哪、車長、圖的高寬比
-export const POSTERS = Array.from({ length: 7 }, (_, i) => ({ x: i + .5 + [.02, -.03, .01, .04, -.02, .03, 0][i], y: 2.175 + [0, .02, -.015, .01, 0, -.02, .015][i], w: .4, h: .566, r: [.012, -.018, .008, .02, -.01, .006, -.014][i] }));
+export const STREET = { edge: ROOM.x1 + .16, far: ROOM.x1 + 14.16, z0: -10.4, z1: 9.3, top: 7.4 };   // 門外的地從哪到哪、對街房子在哪、左右多寬、多高
+export const MOTO = { x: ROOM.x1 + 1.8, z: 1.95, w: 1.85, ratio: .716 };   // 停在店門口的機車：離門多遠、車頭停到哪、車長、圖的高寬比
+export const POSTERS = Array.from({ length: CABS - 1 }, (_, i) => ({ x: i + .5 + [.02, -.03, .01, .04, -.02, .03, 0][i], y: 2.175 + [0, .02, -.015, .01, 0, -.02, .015][i], w: .4, h: .566, r: [.012, -.018, .008, .02, -.01, .006, -.014][i] }));
 
 const cyl = (g, a, b, r, seg, opt) => { // 任意兩點間的圓管
   const d = b.map((v, i) => v - a[i]), L = Math.hypot(...d), n = d.map(v => v / L), ref = Math.abs(n[1]) > .9 ? [1, 0, 0] : [0, 1, 0];
@@ -103,7 +103,7 @@ function pipes(g) {
   const h = ROOM.h, o = { mat: R.pipe }, r = .0095, z = .022;
   // 沿牆頂走的明管，兩處往下接電箱
   for (const [y, k] of [[h - .1, 0], [h - .135, 1]]) cyl(g, [ROOM.x0, y, z], [ROOM.x1, y, z], r, 10, { ...o, nv: 1 });
-  for (const x of [3.06, 7.52]) { cyl(g, [x, h - .1, z], [x, 2.36, z], r, 10, o); cyl(g, [x + .05, h - .135, z], [x + .05, 2.36, z], r, 10, o); g.box([x - .075, 2.1, 0], [.2, .27, .095], { mat: R.box, faces: 'xXyYZ', density: .7, uv: (s, t) => [s, t] }); }
+  for (const x of [3.06, LAST + .52]) { cyl(g, [x, h - .1, z], [x, 2.36, z], r, 10, o); cyl(g, [x + .05, h - .135, z], [x + .05, 2.36, z], r, 10, o); g.box([x - .075, 2.1, 0], [.2, .27, .095], { mat: R.box, faces: 'xXyYZ', density: .7, uv: (s, t) => [s, t] }); }
   for (let x = ROOM.x0 + .4; x < ROOM.x1; x += 1.15) g.box([x, h - .152, 0], [.018, .07, .034], { mat: R.clip, faces: 'xXyYZ', density: .3 });
   // 天花板上接日光燈的管：接進出線盒，吊桿從盒子中間穿下來；另一根吊桿只有一片蓋
   const ring = r => Array.from({ length: 24 }, (_, i) => [Math.cos(i / 12 * Math.PI) * r, Math.sin(i / 12 * Math.PI) * r]);
@@ -145,11 +145,11 @@ function cables(g) {
   const run = (pts, r) => tube(g, pts, r, { mat: R.cable, density: [1.1, .35] });
   run([[3.04, 2.12, .02], [3.05, 1.93, .014], [3.14, 1.74, .012], [3.33, 1.60, .013], [3.45, 1.36, .013], [3.49, .95, .012], [3.50, .5, .014], [3.47, .25, .02], [3.36, .12, .05]], .0042);
   run([[3.08, 2.12, .02], [3.10, 1.95, .015], [3.21, 1.79, .013], [3.40, 1.63, .014], [3.50, 1.34, .013], [3.53, .9, .012], [3.54, .4, .016], [3.61, .18, .03]], .0042);
-  run([[7.50, 2.12, .02], [7.485, 1.85, .014], [7.50, 1.5, .012], [7.47, 1.1, .014], [7.45, .6, .012], [7.42, .2, .04]], .0042);
+  run([[.50, 2.12, .02], [.485, 1.85, .014], [.50, 1.5, .012], [.47, 1.1, .014], [.45, .6, .012], [.42, .2, .04]].map(([x, y, z]) => [LAST + x, y, z]), .0042);
 }
 // 檯面上的東西：排隊用的十元硬幣、喝到一半的紅茶
 const onDeck = (cab, x, z) => [cab + x, .742 + Math.tan(5.5 * Math.PI / 180) * (.905 - z), z];
-export const PROPS = { coins: [[0, -.146, .716, 4], [0, -.109, .7225, 1], [6, -.045, .726, 2]], cup: [4, .328, .800] };
+export const PROPS = { coins: [[0, -.146, .716, 4], [0, -.109, .7225, 1], [3, -.045, .726, 2]], cup: [4, .328, .800] };
 function props(g) {
   const tl = 5.5 * Math.PI / 180, ct = Math.cos(tl), st = Math.sin(tl), put = (o, dy = 0) => ({ place: p => [o[0] + p[0], o[1] + (p[1] + dy) * ct - p[2] * st, o[2] + (p[1] + dy) * st + p[2] * ct], turn: n => [n[0], n[1] * ct - n[2] * st, n[1] * st + n[2] * ct] });
   for (const [cab, x, z, n] of PROPS.coins) for (let i = 0; i < n; i++) { const o = onDeck(cab, x + Math.sin(i * 2.3 + x * 40) * .0012, z + Math.cos(i * 3.1) * .0012); g.lathe([[.0126, 0], [.0130, .0004], [.0130, .0016], [.0126, .0020], [.0112, .0019], [.0108, .0016], [0, .0016]], 28, { mat: R.coin, ...put(o, .0002 + i * .0021), density: .9 }); }

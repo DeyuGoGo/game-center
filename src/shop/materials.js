@@ -3,7 +3,7 @@ import { COMMON, SCREEN_REFLECT, SMOOTH } from './glsl.js';
 import { ALBEDO } from '../scene/colors.js';
 import { CAB, CUTS, MARKS, TUBE, faceNormal, faceUp } from '../scene/cab.js';
 import { TUBES, ROOM, STREET, MOTO } from '../scene/room.js';
-import { STOOLS } from '../scene/layout.js';
+import { LAST, STOOLS } from '../scene/layout.js';
 import LIGHT from '../scene/light.json'; import PANELS from '../scene/panel.json';
 
 // 粗糙度、金屬、細節強度、清漆
@@ -12,7 +12,7 @@ const FEEL = { 0: [.34, 0, 1, 0], 1: [.24, 0, .5, 0], 2: [.36, 0, .6, 0], 3: [.1
 function table() { const d = new Float32Array(64 * 2 * 4); for (let i = 0; i < 64; i++) { d.set([...ALBEDO[i], 1], i * 4); d.set(FEEL[i] ?? [.6, 0, .4, 0], (64 + i) * 4); } const t = new DataTexture(d, 64, 2, RGBAFormat, FloatType); t.magFilter = t.minFilter = NearestFilter; t.needsUpdate = true; return t; }
 
 export const shared = {
-  uEye: { value: new Vector3() }, uTime: { value: 0 }, uPower: { value: 1 }, uLamp: { value: 1 }, uEnv: { value: null }, uEnvOff: { value: null }, uEnvPos: { value: new Vector3(3.5, 1.3, 2.4) }, uEnvLo: { value: new Vector3(ROOM.x0, 0, 0) }, uEnvHi: { value: new Vector3(ROOM.x1, ROOM.h, ROOM.d) },
+  uEye: { value: new Vector3() }, uTime: { value: 0 }, uPower: { value: 1 }, uLamp: { value: 1 }, uEnv: { value: null }, uEnvOff: { value: null }, uEnvPos: { value: new Vector3(LAST / 2, 1.3, 2.4) }, uEnvLo: { value: new Vector3(ROOM.x0, 0, 0) }, uEnvHi: { value: new Vector3(ROOM.x1, ROOM.h, ROOM.d) },
   uGlow: { value: null }, uSoft: { value: null }, uDetail: { value: null }, uTubeA: { value: TUBES.map(t => new Vector4(t.x, t.y, t.z0, t.e)) }, uTubeB: { value: TUBES.map(t => new Vector4(t.x, t.y, t.z1, 0)) },
   uTable: { value: table() }, uPalette: { value: null }, uTubeC: { value: new Vector3(...TUBE.center) }, uFaceN: { value: new Vector3(...faceNormal) }, uFaceU: { value: new Vector3(...faceUp) }, uTubeS: { value: new Vector2(CAB.tube.w / 2, CAB.tube.h / 2) },
   uTubeL: { value: new Vector3(...LIGHT.tube.tint).multiplyScalar(LIGHT.tube.power) }, uFlip: { value: 0 }, uCapture: { value: 0 }, uStreetGain: { value: 1.35 }, uGlowGain: { value: 7 }, uMarquee: { value: 4.6 }, uSign: { value: 1.9 }, uLit: { value: new Array(8).fill(1) }, uClock: { value: new Vector3() }, uGo: { value: new Array(8).fill(0) }
@@ -48,11 +48,11 @@ vec2 cuts(vec3 q, vec3 an, vec3 f) { // 縫的深淺、旁邊的陰影
   return c;
 }`;
 
-const SEATS = `const vec2 STOOL[8] = vec2[8](${STOOLS.map(s => `vec2(${n(s.x)}, ${n(s.z)})`).join(', ')});`;   // 椅子在哪
+const SEATS = `const int SEAT = ${STOOLS.length}; const vec2 STOOL[SEAT] = vec2[SEAT](${STOOLS.map(s => `vec2(${n(s.x)}, ${n(s.z)})`).join(', ')});`;   // 椅子在哪
 // ── 機身與椅子、牆、管線：不透光的東西都走這裡 ──
 const BODY = cabs => /* glsl */`${COMMON}${SCREEN_REFLECT}${cabs ? CUT + '\n' : ''}${cabs ? '#define LM(t, u) texture(t, u).rgb' : SMOOTH}
-${cabs ? `const vec4 START[8] = vec4[8](${PANELS.map(l => { const x = l.filter(p => p[0] === 'start').map(p => p[1]); return `vec4(${n(x[0])}, ${n(x[1] ?? x[0])}, 0., 0.)`; }).join(', ')});` : SEATS}
-uniform sampler2D uLight, uWarm, uGlow0, uGlow1, uGlow2; uniform float uFlip, uGlowGain; uniform sampler2D uCards, uPosters, uSticker, uWear, uMarks, uLegend; uniform vec4 uMarkAt[16]; uniform vec3 uClock; uniform float uGo[8];
+${cabs ? `const vec4 START[${PANELS.length}] = vec4[${PANELS.length}](${PANELS.map(l => { const x = l.filter(p => p[0] === 'start').map(p => p[1]); return `vec4(${n(x[0])}, ${n(x[1] ?? x[0])}, 0., 0.)`; }).join(', ')});` : SEATS}
+uniform sampler2D uLight, uWarm, uGlow0, uGlow1, uGlow2; uniform float uFlip, uGlowGain; uniform sampler2D uCards, uPosters, uSticker, uWear, uMarks, uLegend; uniform vec4 uMarkAt[${MARKS.length * 2}]; uniform vec3 uClock; uniform float uGo[8];
 in vec3 vP, vN, vQ; in vec2 vUv; centroid in vec2 vL; flat in vec4 vA, vB; flat in int vI, vM; out vec4 o;
 vec3 bump(vec3 n, vec2 uv, float scale, float k) { vec2 e = vec2(1. / 1024., 0); float h = texture(uDetail, uv * scale).r, hx = texture(uDetail, uv * scale + e.xy).r, hy = texture(uDetail, uv * scale + e.yx).r; vec3 t = abs(n.y) > .8 ? vec3(1, 0, 0) : normalize(cross(vec3(0, 1, 0), n)), b = cross(n, t); return normalize(n - (t * (hx - h) + b * (hy - h)) * k); }
 void main() {
@@ -106,11 +106,11 @@ void main() {
     alb = mix(alb, ink, smoothstep(px, -px, min(ha, mi))); alb = mix(alb, vec3(.62, .05, .03), smoothstep(px, -px, min(se, r - .018))); }
   else if (m == 20 || m == 21) { n = bump(n, w, 3.2, .16); rough += grime * .10;
     // 坐久的椅面：中間退色、沒那麼亮、有點凹凸；邊緣積灰。第一張裂了一道，露出海綿
-    { vec2 s = vec2(9); int id = 0; for (int i = 0; i < 8; i++) { vec2 e = vP.xz - STOOL[i]; if (dot(e, e) < dot(s, s)) { s = e; id = i; } } float r = length(s) + (big.g - .5) * .03, sat = smoothstep(.150, .035, r) * smoothstep(.440, .456, vP.y); n = bump(n, w + float(id) * .37, .8, .10 + .22 * sat);
+    { vec2 s = vec2(9); int id = 0; for (int i = 0; i < SEAT; i++) { vec2 e = vP.xz - STOOL[i]; if (dot(e, e) < dot(s, s)) { s = e; id = i; } } float r = length(s) + (big.g - .5) * .03, sat = smoothstep(.150, .035, r) * smoothstep(.440, .456, vP.y); n = bump(n, w + float(id) * .37, .8, .10 + .22 * sat);
       alb *= 1. + sat * (.22 + grime * .5); alb = mix(alb, vec3(dot(alb, vec3(.33))) * 1.15, sat * .16); rough += sat * .13; alb *= 1. - .35 * smoothstep(.445, .40, vP.y) * (.4 + .6 * dt.g);
       if (id == 0 && vP.y > .44) { vec2 q = vec2(s.x * .82 + s.y * .57, s.y * .82 - s.x * .57) - vec2(.052, .018); q.y += .0045 * sin(q.x * 85.) + (dt.r - .5) * .004; float g = .0046 * (1. - q.x * q.x / .00130), e = abs(q.y) - g, hole = smoothstep(.0005, -.0005, e) * step(0., g); alb = mix(alb, mix(vec3(.30, .17, .055), vec3(.62, .43, .17), smoothstep(0., -.003, e)) * (.6 + .8 * dt.g), hole); alb *= 1. - .5 * smoothstep(.004, 0., abs(e)) * (1. - hole) * step(-.002, g); rough = mix(rough, .95, hole); } }
     // 坐破的地方貼了布膠帶
-    if (vP.y > .43) { ${[[2, .034, .52, .125], [2, -.006, .40, .142], [5, .01, 1.1, .14]].map(([i, off, a, l]) => `{ vec2 q = vP.xz - vec2(${n(STOOLS[i].x + off)}, ${n(STOOLS[i].z)}); q = vec2(q.x * ${n(Math.cos(a))} + q.y * ${n(Math.sin(a))}, q.y * ${n(Math.cos(a))} - q.x * ${n(Math.sin(a))}); float e = max(abs(q.x) - .024, abs(q.y + (dt.r - .5) * .004) - ${n(l)}), k = smoothstep(.0008, -.0008, e); alb = mix(alb, ${i === 5 ? 'vec3(.20, .21, .215)' : 'vec3(.20, .128, .062)'} * (1. + grime * .16) * (1. - .45 * smoothstep(-.0035, 0., e)), k); rough = mix(rough, .34 + dt.b * .1, k); n = normalize(mix(n, bump(vec3(0, 1, 0), q * 1.7, 5., .3), k * .35)); }`).join('\n      ')} } }
+    if (vP.y > .43) { ${[[2, .034, .52, .125], [2, -.006, .40, .142], [4, .01, 1.1, .14]].map(([i, off, a, l]) => `{ vec2 q = vP.xz - vec2(${n(STOOLS[i].x + off)}, ${n(STOOLS[i].z)}); q = vec2(q.x * ${n(Math.cos(a))} + q.y * ${n(Math.sin(a))}, q.y * ${n(Math.cos(a))} - q.x * ${n(Math.sin(a))}); float e = max(abs(q.x) - .024, abs(q.y + (dt.r - .5) * .004) - ${n(l)}), k = smoothstep(.0008, -.0008, e); alb = mix(alb, ${i === 4 ? 'vec3(.20, .21, .215)' : 'vec3(.20, .128, .062)'} * (1. + grime * .16) * (1. - .45 * smoothstep(-.0035, 0., e)), k); rough = mix(rough, .34 + dt.b * .1, k); n = normalize(mix(n, bump(vec3(0, 1, 0), q * 1.7, 5., .3), k * .35)); }`).join('\n      ')} } }
   else { rough += grime * .10 * amt; alb *= 1. + grime * .05 * amt; }
   // 門框橫桿的底面：遠看不到一個像素，會變成一條虛線，遠了就當成正面來算
   if (m == 43 && n.y < -.5) { float k = smoothstep(3., 9., length(uEye - vP)); n = normalize(mix(n, vec3(-1, 0, 0), k)); open = max(open, k); }`}
@@ -140,7 +140,7 @@ void main() {
   float grime = (big.g - .5) * 1.4 + (dt.g - .5) * .6; stone *= 1. + grime * .16; stone = mix(stone, stone * .35, edge * (1. - brass)); 
   vec3 alb = mix(stone, vec3(.36, .235, .085), brass); float rough = .13 + grime * .05 + brass * .12 + dt.b * .05;
   // 走道中間踩久了發霧；凳子前後拖出來的刮痕
-  float worn = clamp(exp(-(w.y - 2.02) * (w.y - 2.02) / .42) * (.15 + big.g * 1.1) + (big.b - .35) * .5, 0., 1.), by = 0.; for (int i = 0; i < 8; i++) { vec2 e = w - STOOL[i]; by = max(by, exp(-dot(e * vec2(1., .62), e * vec2(1., .62)) / .055)); }
+  float worn = clamp(exp(-(w.y - 2.02) * (w.y - 2.02) / .42) * (.15 + big.g * 1.1) + (big.b - .35) * .5, 0., 1.), by = 0.; for (int i = 0; i < SEAT; i++) { vec2 e = w - STOOL[i]; by = max(by, exp(-dot(e * vec2(1., .62), e * vec2(1., .62)) / .055)); }
   float drag = smoothstep(.60, .86, texture(uDetail, vec2(w.x * 3.1, w.y * .23) + .37).g) * by + smoothstep(.72, .92, texture(uDetail, vec2(w.x * .21 + w.y * .09, w.y * 2.6 - w.x * .7)).g) * worn * .7; drag *= .55 + .6 * dt.g;
   rough += worn * .11 + drag * .16; alb = mix(alb, alb * 1.25 + .006, worn * .6); alb *= 1. - drag * .45; float gloss = (1. - worn * .46) * (1. - drag * .55);
   // 膠痕、刮痕、拖把痕、口香糖：黑亮的石面上，髒的地方是霧的
